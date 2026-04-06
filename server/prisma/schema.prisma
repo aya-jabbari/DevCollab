@@ -1,0 +1,46 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id         String   @id @default(uuid())
+  username   String   @unique
+  email      String   @unique
+  password   String?
+  githubId   String?  @unique
+  reputation Int      @default(0)
+  createdAt  DateTime @default(now())
+  snippets   CodeSnippet[]
+  reviews    Review[]
+}
+
+model CodeSnippet {
+  id          String   @id @default(uuid())
+  userId      String
+  title       String
+  description String?
+  language    String
+  content     String
+  visibility  String   @default("public")
+  tags        String[]
+  createdAt   DateTime @default(now())
+  user        User     @relation(fields: [userId], references: [id])
+  reviews     Review[]
+}
+
+model Review {
+  id         String   @id @default(uuid())
+  snippetId  String
+  reviewerId String
+  lineNumber Int?
+  comment    String
+  helpful    Int      @default(0)
+  createdAt  DateTime @default(now())
+  snippet    CodeSnippet @relation(fields: [snippetId], references: [id])
+  reviewer   User        @relation(fields: [reviewerId], references: [id])
+}
